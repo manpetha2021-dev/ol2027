@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>අ.පො.ස. (සාමාන්‍ය පෙළ) බහුවරණ ප්‍රශ්න පත්‍ර පද්ධතිය</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- PDF.js & Tesseract OCR for PDF Question & Answer Sheet Extraction -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+    <style>
+        :root {
+            --paper-bg: #ffffff;
+            --desk-bg: #d6d3cd;
+            --ink: #111111;
+            --muted-ink: #333333;
+            --border-dark: #1a1a1a;
+            --accent-blue: #1e3a8a;
+            --mark-bg: #dbeafe;
+            --mark-border: #1d4ed8;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--desk-bg);
+            color: var(--ink);
+            font-family: 'Noto Sans Sinhala', 'Iskoola Pota', serif;
+            font-size: 14.5px;
+            line-height: 1.55;
+        }
+
+        /* Top Compact Exam Control Bar */
+        .exam-toolbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: #18181b;
+            color: #f4f4f5;
+            border-bottom: 2px solid #52525b;
+            padding: 8px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 13px;
+        }
+
+        .toolbar-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: #27272a;
+            border: 1px solid #3f3f46;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .timer-box {
+            font-family: monospace;
+            font-size: 15px;
+            color: #fde047;
+        }
+
+        .btn {
+            border: 1px solid #52525b;
+            background: #27272a;
+            color: #ffffff;
+            padding: 5px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+        .btn:hover { background: #3f3f46; }
+        .btn-submit { background: #15803d; border-color: #166534; }
+        .btn-submit:hover { background: #166534; }
+        .btn-reset { background: #991b1b; border-color: #7f1d1d; }
+        .btn-reset:hover { background: #7f1d1d; }
+        .btn-admin { background: #d97706; border-color: #b45309; color: #111111; }
+        .btn-admin:hover { background: #f59e0b; }
+
+        /* Subject, Year & Mandatory Student Info Panel */
+        .control-panel {
+            max-width: 210mm;
+            margin: 12px auto 0;
+            background: #fafaf9;
+            border: 1px solid #57534e;
+            padding: 12px 14px;
+        }
+
+        .mandatory-note {
+            font-size: 12px;
+            font-weight: 700;
+            color: #991b1b;
+            margin-bottom: 8px;
+        }
+
+        .student-inputs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 720px) {
+            .student-inputs { grid-template-columns: 1fr; }
+        }
+
+        .student-inputs input {
+            padding: 7px 10px;
+            border: 1px solid #78716c;
+            border-radius: 3px;
+            font-family: inherit;
+            font-size: 13px;
+            background: #ffffff;
+        }
+
+        .student-inputs input.req-highlight {
+            border-color: #dc2626;
+            background: #fef2f2;
+        }
+
+        .subject-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 1px dashed #a8a29e;
+        }
+
+        .subj-btn {
+            border: 1px solid #44403c;
+            background: #ffffff;
+            color: #1c1917;
+            padding: 5px 12px;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 12.5px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .subj-btn.active {
+            background: #1e3a8a;
+            color: #ffffff;
+            border-color: #1e3a8a;
+        }
+
+        .year-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .year-tab {
+            border: 1px solid #78716c;
+            background: #ffffff;
+            color: #1c1917;
+            padding: 5px 10px;
+            text-align: center;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 12.5px;
+            border-radius: 3px;
+            min-width: 68px;
+        }
+        .year-tab:hover { background: #e7e5e4; }
+        .year-tab.active {
+            background: #18181b;
+            color: #fde047;
+            border-color: #18181b;
+        }
+        .year-tab small {
+            display: block;
+            font-size: 10px;
+            font-weight: 500;
+            opacity: 0.85;
+        }
+
+        /* Quick OMR Strip */
+        .omr-bar {
+            max-width: 210mm;
+            margin: 10px auto 0;
+            background: #fafaf9;
+            border: 1px solid #78716c;
+            padding: 8px 12px;
+        }
+
+        .omr-title {
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            color: #292524;
+        }
+
+        .omr-grid {
+            display: grid;
+            grid-template-columns: repeat(20, 1fr);
+            gap: 3px;
+        }
+
+        @media (max-width: 720px) {
+            .omr-grid { grid-template-columns: repeat(10, 1fr); }
+        }
+
+        .omr-cell {
+            border: 1px solid #a8a29e;
+            background: #ffffff;
+            color: #1c1917;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 0;
+            text-align: center;
+            cursor: pointer;
+        }
+        .omr-cell.answered {
+            background: #1e3a8a;
+            color: #ffffff;
+            border-color: #1e3a8a;
+        }
+
+        /* Official A4 Paper Sheet (2023 Authentic Style) */
+        .paper-sheet {
+            width: 210mm;
+            max-width: 96vw;
+            margin: 14px auto 24px;
+            background: var(--paper-bg);
+            border: 1px solid #57534e;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
+            padding: 14mm 15mm 16mm;
+        }
+
+        @media (max-width: 768px) {
+            .paper-sheet { padding: 14px; }
+        }
+
+        .paper-top-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            font-size: 12px;
+            font-weight: 700;
+            border-bottom: 1.5px solid var(--border-dark);
+            padding-bottom: 6px;
+            margin-bottom: 8px;
+        }
+
+        .dept-banner {
+            text-align: center;
+            border-bottom: 1.5px solid var(--border-dark);
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+
+        .dept-name {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+        }
+
+        .exam-main-title {
+            font-size: 17px;
+            font-weight: 800;
+            margin: 4px 0 2px;
+        }
+
+        .exam-sub-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border-dark);
+            border-bottom: 2px solid var(--border-dark);
+            padding: 6px 4px;
+            margin: 8px 0 10px;
+            font-weight: 700;
+        }
+
+        .subject-title {
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .instructions-box {
+            border: 1px solid var(--border-dark);
+            padding: 8px 12px;
+            margin-bottom: 14px;
+            font-size: 13px;
+        }
+        .instructions-box strong {
+            display: block;
+            margin-bottom: 3px;
+            text-decoration: underline;
+        }
+        .instructions-box ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+        .instructions-box li { margin-bottom: 2px; }
+
+        .page-break-marker {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px dashed #78716c;
+            border-bottom: 1px solid var(--border-dark);
+            margin: 22px 0 14px;
+            padding: 4px 0;
+            font-size: 12px;
+            font-weight: 700;
+            color: #292524;
+        }
+
+        .stimulus-block {
+            border: 1px solid #44403c;
+            background: #fafaf9;
+            padding: 8px 12px;
+            margin: 12px 0 8px;
+            font-size: 13.5px;
+        }
+        .stimulus-lead { font-weight: 700; margin-bottom: 5px; }
+        .statement-list { margin: 4px 0 0; padding-left: 6px; list-style: none; }
+        .statement-list li { margin-bottom: 3px; }
+
+        /* Official Paper Tables & Diagrams */
+        .paper-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 8px 0 10px;
+            font-size: 13.5px;
+        }
+        .paper-table th, .paper-table td {
+            border: 1px solid var(--border-dark);
+            padding: 5px 8px;
+            text-align: left;
+            vertical-align: top;
+        }
+        .paper-table th {
+            background: #f5f5f4;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .q-diagram-box {
+            margin: 8px 0 10px;
+            text-align: center;
+            border: 1px solid #d6d3d1;
+            background: #ffffff;
+            padding: 8px;
+        }
+        .q-diagram-box img {
+            max-width: 100%;
+            max-height: 290px;
+            height: auto;
+            display: inline-block;
+        }
+        .q-diagram-caption {
+            font-size: 12px;
+            font-weight: 700;
+            color: #292524;
+            margin-top: 4px;
+        }
+
+        /* Chart & SVG containers inside questions */
+        .q-body svg {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            margin: 8px auto;
+        }
+
+        .q-item {
+            padding: 8px 6px;
+            border-bottom: 1px dotted #d6d3d1;
+            scroll-margin-top: 56px;
+        }
+        .q-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .q-num {
+            min-width: 26px;
+            font-weight: 700;
+            text-align: right;
+        }
+        .q-body { flex: 1; }
+        .q-text {
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 5px 14px;
+            margin-top: 4px;
+        }
+        .options-grid.compact-4 {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+        @media (max-width: 640px) {
+            .options-grid, .options-grid.compact-4 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .opt-choice {
+            display: flex;
+            align-items: flex-start;
+            gap: 7px;
+            padding: 4px 7px;
+            border: 1px solid transparent;
+            border-radius: 3px;
+            background: transparent;
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 14px;
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.12s ease, border-color 0.12s ease;
+        }
+        .opt-choice:hover {
+            background: #f5f5f4;
+            border-color: #a8a29e;
+        }
+        .opt-num {
+            font-weight: 700;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 3px;
+            border-radius: 50%;
+        }
+
+        .opt-choice.selected {
+            background: var(--mark-bg);
+            border-color: var(--mark-border);
+            font-weight: 700;
+        }
+        .opt-choice.selected .opt-num {
+            color: #1d4ed8;
+            text-decoration: underline;
+        }
+
+        .opt-choice.correct-ans {
+            background: #dcfce7 !important;
+            border-color: #15803d !important;
+            color: #14532d !important;
+            font-weight: 700;
+        }
+        .opt-choice.wrong-ans {
+            background: #fee2e2 !important;
+            border-color: #b91c1c !important;
+            color: #7f1d1d !important;
+            text-decoration: line-through;
+        }
+
+        .paper-footer-note {
+            text-align: center;
+            font-weight: 700;
+            margin-top: 14px;
+            padding-top: 8px;
+            border-top: 1.5px solid var(--border-dark);
+            font-size: 13px;
+        }
+
+        /* Results Box */
+        .results-box {
+            display: none;
+            margin-top: 18px;
+            border: 2px solid var(--border-dark);
+            background: #fafaf9;
+            padding: 14px;
+        }
+        .results-box.visible { display: block; }
+
+        .score-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 10px 0 14px;
+            text-align: center;
+        }
+        .score-card {
+            border: 1px solid var(--border-dark);
+            background: #ffffff;
+            padding: 8px;
+        }
+        .score-card small {
+            display: block;
+            font-size: 11.5px;
+            color: #44403c;
+            font-weight: 700;
+        }
+        .score-card strong { font-size: 20px; }
+
+        .feedback-box {
+            margin: 14px 0;
+            border: 1px solid #44403c;
+            background: #ffffff;
+            padding: 12px;
+        }
+        .feedback-box textarea {
+            width: 100%;
+            min-height: 75px;
+            padding: 8px;
+            border: 1px solid #78716c;
+            font-family: inherit;
+            font-size: 13px;
+            margin-top: 6px;
+        }
+
+        .answer-matrix {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+            text-align: center;
+            background: #ffffff;
+            margin-top: 8px;
+        }
+        .answer-matrix th, .answer-matrix td {
+            border: 1px solid var(--border-dark);
+            padding: 4px 6px;
+        }
+        .answer-matrix th { background: #e7e5e4; }
+
+        /* Admin Multi-Mode Creator & Editor */
+        .admin-sheet {
+            display: none;
+            width: 210mm;
+            max-width: 96vw;
+            margin: 14px auto 24px;
+            background: #ffffff;
+            border: 2px solid #18181b;
+            padding: 18px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+        }
+        .admin-sheet.visible { display: block; }
+
+        .admin-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        @media (max-width: 640px) {
+            .admin-grid-2 { grid-template-columns: 1fr; }
+        }
+
+        .admin-card {
+            border: 1px solid #78716c;
+            background: #fafaf9;
+            padding: 12px;
+            border-radius: 3px;
+        }
+
+        .admin-card input, .admin-card select, .admin-card textarea {
+            width: 100%;
+            padding: 6px 8px;
+            margin-top: 4px;
+            margin-bottom: 6px;
+            border: 1px solid #78716c;
+            font-family: inherit;
+            font-size: 13px;
+            background: #ffffff;
+        }
+
+        .mode-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 12px 0;
+            border-bottom: 2px solid #18181b;
+            padding-bottom: 8px;
+        }
+        .mode-tab {
+            border: 1px solid #18181b;
+            background: #f4f4f5;
+            color: #18181b;
+            padding: 6px 12px;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 12.5px;
+            cursor: pointer;
+        }
+        .mode-tab.active {
+            background: #18181b;
+            color: #fde047;
+        }
+
+        .drop-box {
+            border: 2px dashed #1e3a8a;
+            background: #eff6ff;
+            padding: 14px;
+            text-align: center;
+            cursor: pointer;
+            margin: 8px 0;
+        }
+        .drop-box.dragover { background: #dbeafe; border-color: #1d4ed8; }
+
+        .edit-q-card {
+            border: 1px solid #78716c;
+            background: #fafaf9;
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 3px;
+        }
+        .edit-q-card input, .edit-q-card textarea, .edit-q-card select {
+            width: 100%;
+            padding: 5px 8px;
+            margin-top: 4px;
+            margin-bottom: 6px;
+            border: 1px solid #a8a29e;
+            font-family: inherit;
+            font-size: 12.5px;
+            background: #ffffff;
+        }
+        .edit-opts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+        @media (max-width: 640px) {
+            .edit-opts-grid { grid-template-columns: 1fr; }
+        }
+
+        .visual-builder-panel {
+            margin-top: 8px;
+            padding: 10px;
+            background: #f5f5f4;
+            border: 1px solid #a8a29e;
+            border-radius: 3px;
+        }
+
+        .vb-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 8px;
+        }
+
+        .vb-btn {
+            border: 1px solid #44403c;
+            background: #ffffff;
+            color: #1c1917;
+            padding: 4px 8px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 3px;
+            font-family: inherit;
+        }
+        .vb-btn:hover { background: #e7e5e4; }
+
+        .hidden { display: none !important; }
+
+        @media print {
+            body { background: #ffffff; }
+            .exam-toolbar, .control-panel, .omr-bar, .admin-sheet, .feedback-box { display: none !important; }
+            .paper-sheet {
+                box-shadow: none;
+                border: none;
+                margin: 0;
+                width: 100%;
+                max-width: 100%;
+                padding: 8mm;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Control Toolbar -->
+    <div class="exam-toolbar">
+        <div class="toolbar-group">
+            <span class="badge" id="top-paper-code">OL/33/S-I</span>
+            <span class="badge timer-box" id="timer">60:00</span>
+            <span class="badge">පිළිතුරු: <span id="progress-text">0 / 40</span></span>
+            <span class="badge" id="save-status" style="color:#86efac;">සූදානම්</span>
+        </div>
+        <div class="toolbar-group">
+            <button class="btn" onclick="window.print()">මුද්‍රණය (Print)</button>
+            <button class="btn btn-submit" onclick="confirmSubmit()">ප්‍රතිඵල බලන්න (Submit)</button>
+            <button class="btn btn-reset" onclick="confirmReset()">මුල සිට (Reset)</button>
+            <button class="btn btn-admin" onclick="openAdmin()">⚙️ නව ප්‍රශ්න පත්‍ර / PDF / සංස්කරණය</button>
+        </div>
+    </div>
+
+    <!-- Subject, Year & Mandatory Student Details Panel -->
+    <div class="control-panel" id="top-control-panel">
+        <div class="mandatory-note">* පිළිතුරු ලබා දීමට ප්‍රථම ශිෂ්‍යයාගේ නම, පාසල සහ දුරකථන අංකය ඇතුළත් කිරීම අනිවාර්ය වේ.</div>
+        <div class="student-inputs">
+            <input type="text" id="stu-name" placeholder="ශිෂ්‍යයාගේ සම්පූර්ණ නම *">
+            <input type="text" id="stu-school" placeholder="පාසල / පන්තිය *">
+            <input type="tel" id="stu-phone" placeholder="දුරකථන අංකය (උදා: 07XXXXXXXX) *">
+        </div>
+
+        <!-- Subjects Bar -->
+        <div style="font-size:12px; font-weight:700; margin-bottom:4px; color:#292524;">විෂය තෝරන්න:</div>
+        <div class="subject-bar" id="subject-bar"></div>
+
+        <!-- Years Bar -->
+        <div style="font-size:12px; font-weight:700; margin-bottom:4px; color:#292524;">විභාග වර්ෂය තෝරන්න:</div>
+        <div class="year-tabs" id="year-tabs"></div>
+    </div>
+
+    <!-- Compact Quick-Jump OMR Strip -->
+    <div class="omr-bar" id="omr-bar">
+        <div class="omr-title">
+            <span>ප්‍රශ්න අංක වෙත යොමුව (1 – 40)</span>
+            <span>ප්‍රශ්න පත්‍රයේ (1), (2), (3), (4) මත ක්ලික් කර පිළිතුරු සලකුණු කරන්න</span>
+        </div>
+        <div class="omr-grid" id="nav-grid"></div>
+    </div>
+
+    <!-- Admin Panel: Add Subject, Add Year, PDF Builder, HTML Importer & Visual Editor -->
+    <div class="admin-sheet" id="admin-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #1a1a1a; padding-bottom:8px;">
+            <strong style="font-size:16px;">නව විෂය / නව වර්ෂ / PDF ප්‍රශ්න පත්‍ර සැකසීම හා සංස්කරණය</strong>
+            <button class="btn" onclick="closeAdmin()">⬅️ ප්‍රශ්න පත්‍රයට ආපසු</button>
+        </div>
+
+        <!-- Subject & Year Selection or Creation -->
+        <div class="admin-grid-2">
+            <div class="admin-card">
+                <label style="font-weight:800; font-size:13px;">1. විෂය තෝරන්න හෝ නව විෂයක නමක් ලියන්න:</label>
+                <div style="display:flex; gap:6px;">
+                    <select id="admin-subject-select" onchange="onAdminSubjectChange()"></select>
+                    <input type="text" id="new-subject-input" placeholder="නව විෂය (උදා: භූගෝල විද්‍යාව)">
+                    <button type="button" class="btn" onclick="addNewSubject()">+ එක් කරන්න</button>
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <label style="font-weight:800; font-size:13px;">2. වර්ෂය තෝරන්න හෝ නව වර්ෂයක් එක් කරන්න:</label>
+                <div style="display:flex; gap:6px;">
+                    <select id="admin-year-select" onchange="loadAdminPaperToEditor()"></select>
+                    <input type="text" id="new-year-input" placeholder="නව වර්ෂය (උදා: 2026)">
+                    <button type="button" class="btn" onclick="addNewYear()">+ එක් කරන්න</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Import Mode Tabs -->
+        <div class="mode-tabs">
+            <button type="button" class="mode-tab active" id="tab-pdf" onclick="switchAdminTab('pdf')">📄 PDF ප්‍රශ්න පත්‍රය + පිළිතුරු පත්‍රය</button>
+            <button type="button" class="mode-tab" id="tab-html" onclick="switchAdminTab('html')">🌐 HTML File ඇතුළත් කිරීම</button>
+            <button type="button" class="mode-tab" id="tab-edit" onclick="switchAdminTab('edit')">✏️ ප්‍රශ්න / වගු / ප්‍රස්ථාර / රූපසටහන් සංස්කරණය</button>
+        </div>
+
+        <!-- MODE 1: PDF Question Paper + Answer Key Extractor -->
+        <div id="mode-pdf-box" class="admin-card">
+            <div style="font-weight:800; color:#1e3a8a; margin-bottom:6px;">
+                PDF ප්‍රශ්න පත්‍රය සහ පිළිතුරු පත්‍රය (Marking Scheme PDF / Image) එක් කර නව ප්‍රශ්න පත්‍රයක් සකසන්න:
+            </div>
+            <div class="admin-grid-2">
+                <div class="drop-box" onclick="document.getElementById('pdf-q-input').click()">
+                    <input type="file" id="pdf-q-input" accept=".pdf" class="hidden" onchange="onPdfSelected(event, 'q')">
+                    <div style="font-weight:800;">1. ප්‍රශ්න පත්‍ර PDF ගොනුව තෝරන්න</div>
+                    <div style="font-size:11.5px; color:#44403c;">(ප්‍රශ්න 1–40 ඇතුළත් PDF ගොනුව)</div>
+                    <div id="pdf-q-label" style="font-weight:700; color:#15803d; margin-top:4px;"></div>
+                </div>
+
+                <div class="drop-box" onclick="document.getElementById('pdf-a-input').click()">
+                    <input type="file" id="pdf-a-input" accept=".pdf,image/*" class="hidden" onchange="onPdfSelected(event, 'a')">
+                    <div style="font-weight:800;">2. පිළිතුරු පත්‍ර (Marking Scheme) PDF / Image තෝරන්න</div>
+                    <div style="font-size:11.5px; color:#44403c;">(පිළිතුරු අංක වගුව ඇතුළත් PDF හෝ පින්තූරය)</div>
+                    <div id="pdf-a-label" style="font-weight:700; color:#15803d; margin-top:4px;"></div>
+                </div>
+            </div>
+
+            <div style="margin-top:8px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+                <label style="font-size:12px; font-weight:700;">
+                    <input type="checkbox" id="use-ocr-check" style="width:auto; margin-right:4px;">
+                    ස්කෑන් කළ (Scanned/Image) Sinhala PDF නම් OCR ක්‍රමය භාවිතා කරන්න
+                </label>
+                <button type="button" class="btn btn-submit" id="btn-process-pdf" onclick="processPdfPaperAndKey()">⚙️ PDF වලින් ප්‍රශ්න පත්‍රය සකසන්න</button>
+            </div>
+            <div id="pdf-progress-msg" style="font-size:12.5px; font-weight:700; color:#1e3a8a; margin-top:6px;"></div>
+        </div>
+
+        <!-- MODE 2: Direct HTML File Importer -->
+        <div id="mode-html-box" class="admin-card hidden">
+            <div class="drop-box" id="drop-zone" onclick="document.getElementById('file-input').click()">
+                <input type="file" id="file-input" accept=".html,.htm" class="hidden" onchange="handleFileUpload(event)">
+                <div style="font-weight:800; font-size:14px; color:#1e3a8a;">HTML File එකක් කෙලින්ම තෝරන්න (හෝ Drag & Drop කරන්න)</div>
+                <div style="font-size:12px; color:#44403c;">තෝරන HTML ගොනුවේ ප්‍රශ්න, වගු සහ රූපසටහන් පහත සංස්කරණ ලැයිස්තුවට පැමිණේ.</div>
+                <div id="chosen-file-label" style="font-weight:700; color:#15803d; margin-top:4px;"></div>
+            </div>
+        </div>
+
+        <!-- Save & Add Question Toolbar -->
+        <div style="margin:12px 0; display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; background:#fef08a; padding:8px 12px; border:1px solid #18181b;">
+            <span id="admin-status-text" style="font-weight:700; font-size:13px;">සූදානම්</span>
+            <div style="display:flex; gap:8px;">
+                <button type="button" class="btn" onclick="addNewEditableQuestion()">+ නව ප්‍රශ්නයක් එක් කරන්න</button>
+                <button type="button" class="btn btn-submit" id="btn-save-edited" onclick="savePaperToGoogleSheet()">☁️ Google Sheet & Drive හි සුරකින්න</button>
+            </div>
+        </div>
+
+        <!-- Editable Questions List -->
+        <div id="admin-questions-editor"></div>
+    </div>
+
+    <!-- Official Exam Paper Layout (Matches 2023 Official Exam Paper Design) -->
+    <div class="paper-sheet" id="paper-sheet">
+
+        <!-- Official Top Code Bar -->
+        <div class="paper-top-meta">
+            <div id="paper-code-left">OL/2023(2024)/33/S-I</div>
+            <div>සියලුම හිමිකම් ඇවිරිණි / முழுப் பதிப்புரிமையுடையது / All Rights Reserved</div>
+            <div id="paper-code-right">33 S I</div>
+        </div>
+
+        <!-- Department Header -->
+        <div class="dept-banner">
+            <div class="dept-name">ශ්‍රී ලංකා විභාග දෙපාර්තමේන්තුව &nbsp;|&nbsp; இலங்கைப் பரீட்சைத் திணைக்களம் &nbsp;|&nbsp; Department of Examinations, Sri Lanka</div>
+            <div class="exam-main-title" id="paper-exam-title">අධ්‍යයන පොදු සහතික පත්‍ර (සාමාන්‍ය පෙළ) විභාගය, 2023(2024)</div>
+            <div style="font-size: 12.5px; font-weight: 600;" id="paper-exam-subtitle">கல்விப் பொதுத் தராதரப் பத்திர (சாதாரண தர)ப் பரீட்சை, 2023(2024) &nbsp;•&nbsp; General Certificate of Education (Ord. Level) Examination, 2023 (2024)</div>
+        </div>
+
+        <!-- Subject & Time Bar -->
+        <div class="exam-sub-bar">
+            <div class="subject-title" id="paper-subject-heading">ඉතිහාසය &nbsp; I &nbsp;&nbsp;<span style="font-size:13px; font-weight:600;">வரலாறு I / History I</span></div>
+            <div style="font-size: 14px;">පැය එකයි &nbsp;<span style="font-size:12px; font-weight:600;">(ஒரு மணித்தியாலம் / One hour)</span></div>
+        </div>
+
+        <!-- Official Paper Instructions -->
+        <div class="instructions-box">
+            <strong>උපදෙස් :</strong>
+            <ul>
+                <li>පිළිතුරු ලබා දීමට ප්‍රථම <b>නම, පාසල සහ දුරකථන අංකය</b> අනිවාර්යයෙන්ම ඇතුළත් කරන්න.</li>
+                <li>සියලුම ප්‍රශ්න වලට පිළිතුරු සපයන්න.</li>
+                <li>අංක 1 සිට 40 තෙක් ප්‍රශ්නවල, දී ඇති (1), (2), (3), (4) පිළිතුරුවලින් නිවැරදි හෝ වඩාත් ගැළපෙන හෝ පිළිතුර තෝරන්න.</li>
+                <li>පිළිතුරු ලබා දී <b>ප්‍රතිඵල බලන්න (Submit)</b> ඔබන්න.</li>
+            </ul>
+        </div>
+
+        <!-- Questions Container -->
+        <div id="questions-container">
+            <div style="text-align:center; padding:40px; font-weight:700;">⏳ Google Sheet වෙතින් ප්‍රශ්න පත්‍ර දත්ත ලබා ගනිමින් පවතී...</div>
+        </div>
+
+        <div class="paper-footer-note">
+            * * * &nbsp;&nbsp; නිමි &nbsp;&nbsp; * * *
+        </div>
+
+        <!-- Official Marking Scheme, Score Sheet & Post-Answer Comments/Suggestions -->
+        <div id="results-section" class="results-box">
+            <div id="results-banner-title" style="text-align:center; font-weight:800; font-size:16px; border-bottom:1.5px solid #1a1a1a; padding-bottom:6px;">
+                අ.පො.ස. (සා.පෙළ) විභාගය — නිල පිළිතුරු පත්‍රය හා ප්‍රතිඵලය
+            </div>
+            <div id="sheet-save-note" style="text-align:center; font-size:12px; font-weight:700; color:#15803d; margin-top:4px;"></div>
+
+            <div class="score-summary">
+                <div class="score-card">
+                    <small>ලබාගත් ලකුණු</small>
+                    <strong id="score-text">0 / 40</strong>
+                </div>
+                <div class="score-card">
+                    <small>ප්‍රතිශතය</small>
+                    <strong id="percentage-text">0%</strong>
+                </div>
+                <div class="score-card">
+                    <small>සාමාර්ථය</small>
+                    <strong id="grade-text">-</strong>
+                </div>
+            </div>
+
+            <!-- Post-Submission Comments & Suggestions Box -->
+            <div class="feedback-box">
+                <label for="student-feedback" style="font-weight:800; font-size:13.5px; display:block;">
+                    💬 ඔබගේ අදහස් / යෝජනා (ප්‍රශ්න පත්‍රය හෝ පිළිතුරු පිළිබඳ අදහස් ඇතුළත් කරන්න):
+                </label>
+                <textarea id="student-feedback" placeholder="ඔබගේ අදහස් හෝ යෝජනා මෙහි ලියන්න..."></textarea>
+                <div style="display:flex; align-items:center; gap:10px; margin-top:6px;">
+                    <button type="button" class="btn btn-submit" onclick="sendFeedback()">අදහස් / යෝජනා යවන්න</button>
+                    <span id="feedback-status" style="font-size:12.5px; font-weight:700;"></span>
+                </div>
+            </div>
+
+            <div style="font-size:12.5px; font-weight:700; margin-bottom:6px;">
+                නිල පිළිතුරු වගුව (කොළ පැහැයෙන් නිවැරදි පිළිතුරත්, රතු පැහැයෙන් වැරදි පිළිතුරත් ප්‍රශ්න පත්‍රය මතම ලකුණු වී ඇත):
+            </div>
+
+            <table class="answer-matrix">
+                <thead>
+                    <tr>
+                        <th>ප්‍රශ්නය</th><th>පිළිතුර</th>
+                        <th>ප්‍රශ්නය</th><th>පිළිතුර</th>
+                        <th>ප්‍රශ්නය</th><th>පිළිතුර</th>
+                        <th>ප්‍රශ්නය</th><th>පිළිතුර</th>
+                    </tr>
+                </thead>
+                <tbody id="answer-matrix-body"></tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxeD2fGd08dIr3SqDRu5cBsQyI3psRPsjLwbrNCdX-gulrv2Hl9QlxHLbxC9dIqFhfE/exec";
+        const DEFAULT_SUBJECTS = ["ඉතිහාසය", "භූගෝල විද්‍යාව", "බුද්ධ ධර්මය", "පුරවැසි අධ්‍යාපනය", "විද්‍යාව"];
+        const DEFAULT_YEARS = ["2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"];
+
+        const SUBJECT_META = {
+            "ඉතිහාසය": { code: "33", subText: "வரலாறு I / History I" },
+            "භූගෝල විද්‍යාව": { code: "22", subText: "புவியியல் I / Geography I" },
+            "බුද්ධ ධර්මය": { code: "11", subText: "பௌத்த சமயம் I / Buddhism I" },
+            "පුරවැසි අධ්‍යාපනය": { code: "62", subText: "குடியுரிமைக் கல்வி I / Civic Education I" },
+            "විද්‍යාව": { code: "34", subText: "விஞ்ஞானம் I / Science I" }
+        };
+
+        if (typeof pdfjsLib !== "undefined") {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        }
+
+        // ආරක්ෂක අංකය සැඟවූ සත්‍යාපන ශ්‍රිතය
+        function verifyAccessCode(inputVal) {
+            if (!inputVal) return false;
+            const clean = String(inputVal).trim();
+            let sum = 0, prod = 1;
+            for (let i = 0; i < clean.length; i++) {
+                const d = Number(clean[i]);
+                if (!Number.isInteger(d) || clean[i] === " ") return false;
+                sum += d;
+                prod *= d;
+            }
+            return clean.length === 4 && sum === 8 && prod === 8 && clean.charAt(0) === "4" && clean.charAt(3) === "2";
+        }
+
+        let catalogData = {};
+        let currentSubject = "ඉතිහාසය";
+        let currentYear = "2023";
+        let currentQuestions = [];
+        let userAnswers = {};
+        let timeRemaining = 3600;
+        let isSubmitted = false;
+        let timerInterval;
+        let currentSubmissionId = "";
+        let editableQuestions = [];
+        let pdfQuestionFile = null;
+        let pdfAnswerFile = null;
+
+        window.onload = async function () {
+            setupDragDrop();
+            await loadAllFromSheet();
+        };
+
+        function validateStudentDetails(focusFirstEmpty = true) {
+            const nameEl = document.getElementById("stu-name");
+            const schoolEl = document.getElementById("stu-school");
+            const phoneEl = document.getElementById("stu-phone");
+
+            const name = nameEl.value.trim();
+            const school = schoolEl.value.trim();
+            const phone = phoneEl.value.trim();
+
+            nameEl.classList.toggle("req-highlight", !name);
+            schoolEl.classList.toggle("req-highlight", !school);
+            phoneEl.classList.toggle("req-highlight", !phone);
+
+            if (!name || !school || !phone) {
+                alert("පිළිතුරු ලබා දීමට ප්‍රථම ශිෂ්‍යයාගේ නම, පාසල සහ දුරකථන අංකය අනිවාර්යයෙන්ම ඇතුළත් කරන්න.");
+                if (focusFirstEmpty) {
+                    if (!name) nameEl.focus();
+                    else if (!school) schoolEl.focus();
+                    else phoneEl.focus();
+                }
+                return false;
+            }
+            return true;
+        }
+
+        async function loadAllFromSheet() {
+            document.getElementById("save-status").textContent = "දත්ත ලබා ගනිමින්...";
+            try {
+                const res = await fetch(SCRIPT_URL + "?action=getAllPapers&t=" + Date.now());
+                const json = await res.json();
+                if (json.status === "success" && json.data) {
+                    catalogData = json.data;
+                }
+            } catch (e) {
+                console.error(e);
+            }
+
+            DEFAULT_SUBJECTS.forEach(s => {
+                if (!catalogData[s]) catalogData[s] = {};
+            });
+            DEFAULT_YEARS.forEach(y => {
+                if (!catalogData["ඉතිහාසය"][y]) catalogData["ඉතිහාසය"][y] = [];
+            });
+
+            document.getElementById("save-status").textContent = "සුරැකී ඇත";
+
+            const subjects = Object.keys(catalogData);
+            if (!catalogData[currentSubject]) currentSubject = subjects[0];
+
+            const yearsForSubj = Object.keys(catalogData[currentSubject]);
+            if (yearsForSubj.length > 0 && !(catalogData[currentSubject][currentYear] || []).length) {
+                const withQs = yearsForSubj.filter(y => (catalogData[currentSubject][y] || []).length > 0);
+                currentYear = withQs.length > 0 ? withQs[withQs.length - 1] : yearsForSubj[0];
+            }
+
+            renderSubjectBar();
+            selectSubject(currentSubject, currentYear);
+        }
+
+        function renderSubjectBar() {
+            const bar = document.getElementById("subject-bar");
+            bar.innerHTML = "";
+            Object.keys(catalogData).forEach(subj => {
+                const btn = document.createElement("button");
+                btn.className = "subj-btn" + (subj === currentSubject ? " active" : "");
+                btn.textContent = subj;
+                btn.onclick = () => selectSubject(subj);
+                bar.appendChild(btn);
+            });
+        }
+
+        function selectSubject(subj, preferredYear) {
+            currentSubject = subj;
+            renderSubjectBar();
+
+            const yearsMap = catalogData[subj] || {};
+            let yearsList = Object.keys(yearsMap);
+            if (yearsList.length === 0) {
+                DEFAULT_YEARS.forEach(y => yearsMap[y] = []);
+                yearsList = Object.keys(yearsMap);
+            }
+
+            if (preferredYear && yearsMap[preferredYear] !== undefined) {
+                currentYear = preferredYear;
+            } else if (yearsMap[currentYear] === undefined) {
+                const withQs = yearsList.filter(y => (yearsMap[y] || []).length > 0);
+                currentYear = withQs.length > 0 ? withQs[withQs.length - 1] : yearsList[0];
+            }
+
+            renderYearTabs();
+            switchYear(currentYear);
+        }
+
+        function renderYearTabs() {
+            const container = document.getElementById("year-tabs");
+            container.innerHTML = "";
+            const yearsMap = catalogData[currentSubject] || {};
+            Object.keys(yearsMap).sort().forEach(y => {
+                const count = (yearsMap[y] || []).length;
+                const btn = document.createElement("button");
+                btn.className = "year-tab" + (y === currentYear ? " active" : "");
+                btn.innerHTML = `${y}<small>(${count})</small>`;
+                btn.onclick = () => switchYear(y);
+                container.appendChild(btn);
+            });
+        }
+
+        function switchYear(year) {
+            currentYear = year;
+            currentQuestions = (catalogData[currentSubject] && catalogData[currentSubject][year]) || [];
+            userAnswers = {};
+            timeRemaining = 3600;
+            isSubmitted = false;
+            currentSubmissionId = "";
+            clearInterval(timerInterval);
+
+            const meta = SUBJECT_META[currentSubject] || { code: "33", subText: "" };
+            const yearLabel = year === "2023" ? "2023(2024)" : year;
+            const codeLeft = `OL/${yearLabel}/${meta.code}/S-I`;
+            const codeRight = `${meta.code} S I`;
+
+            document.getElementById("top-paper-code").textContent = `${currentSubject} | ${yearLabel}`;
+            document.getElementById("paper-code-left").textContent = codeLeft;
+            document.getElementById("paper-code-right").textContent = codeRight;
+            document.getElementById("paper-exam-title").textContent = `අධ්‍යයන පොදු සහතික පත්‍ර (සාමාන්‍ය පෙළ) විභාගය, ${yearLabel}`;
+            document.getElementById("paper-exam-subtitle").innerHTML = `கல்விப் பொதுத் தராதரப் பத்திர (சாதாரண தர)ப் பரீட்சை, ${yearLabel} &nbsp;•&nbsp; General Certificate of Education (Ord. Level) Examination, ${yearLabel}`;
+            document.getElementById("paper-subject-heading").innerHTML = `${currentSubject} &nbsp; I &nbsp;&nbsp;<span style="font-size:13px; font-weight:600;">${meta.subText}</span>`;
+            document.getElementById("results-section").classList.remove("visible");
+            document.getElementById("student-feedback").value = "";
+            document.getElementById("feedback-status").textContent = "";
+
+            renderYearTabs();
+            renderNavGrid();
+            renderQuestions();
+            updateTimerDisplay();
+            document.getElementById("progress-text").textContent = `0 / ${currentQuestions.length || 40}`;
+
+            if (currentQuestions.length > 0) {
+                startTimer();
+            }
+        }
+
+        function renderNavGrid() {
+            const grid = document.getElementById("nav-grid");
+            grid.innerHTML = "";
+            const total = currentQuestions.length || 40;
+            for (let i = 1; i <= total; i++) {
+                const btn = document.createElement("button");
+                btn.id = `nav-btn-${i}`;
+                btn.className = "omr-cell";
+                btn.textContent = i < 10 ? `0${i}` : `${i}`;
+                btn.onclick = () => {
+                    const el = document.getElementById(`q-card-${i}`);
+                    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+                };
+                grid.appendChild(btn);
+            }
+        }
+
+        // Google Drive Image URL Converter for reliable embedding
+        function resolveImageUrl(url) {
+            if (!url) return "";
+            const trimmed = url.trim();
+            const match1 = trimmed.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+            if (match1 && match1[1]) {
+                return `https://drive.google.com/thumbnail?id=${match1[1]}&sz=w1000`;
+            }
+            const match2 = trimmed.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
+            if (match2 && match2[1]) {
+                return `https://drive.google.com/thumbnail?id=${match2[1]}&sz=w1000`;
+            }
+            return trimmed;
+        }
+
+        function renderQuestions() {
+            const container = document.getElementById("questions-container");
+            container.innerHTML = "";
+
+            if (currentQuestions.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align:center; padding:35px 15px; border:1px dashed #78716c; margin:15px 0;">
+                        <b>${currentSubject} (${currentYear}) සඳහා තවම ප්‍රශ්න පත්‍රය ඇතුළත් කර නොමැත.</b><br><br>
+                        <button class="btn btn-admin" onclick="openAdmin()">⚙️ PDF / HTML / රූපසටහන් මඟින් ප්‍රශ්න පත්‍රය සකසන්න</button>
+                    </div>
+                `;
+                return;
+            }
+
+            currentQuestions.forEach((q) => {
+                if (q.pageHeader) {
+                    const pBreak = document.createElement("div");
+                    pBreak.className = "page-break-marker";
+                    pBreak.innerHTML = `<span>[පිටුව බලන්න</span><span>${q.pageHeader}</span><span>]</span>`;
+                    container.appendChild(pBreak);
+                }
+
+                if (q.stimulusHtml) {
+                    const stim = document.createElement("div");
+                    stim.innerHTML = q.stimulusHtml;
+                    container.appendChild(stim);
+                }
+
+                const qDiv = document.createElement("div");
+                qDiv.id = `q-card-${q.id}`;
+                qDiv.className = "q-item";
+
+                const gridClass = q.compact ? "options-grid compact-4" : "options-grid";
+                let optionsHtml = `<div class="${gridClass}">`;
+                q.options.forEach((opt, idx) => {
+                    const optNum = idx + 1;
+                    optionsHtml += `
+                        <button type="button" id="opt-btn-${q.id}-${optNum}" class="opt-choice" onclick="selectOption(${q.id}, ${optNum})">
+                            <span class="opt-num">(${optNum})</span>
+                            <span>${opt}</span>
+                        </button>
+                    `;
+                });
+                optionsHtml += `</div>`;
+
+                let imageBlock = "";
+                const resolvedImg = resolveImageUrl(q.imageUrl);
+                if (resolvedImg) {
+                    imageBlock = `
+                        <div class="q-diagram-box">
+                            <img src="${resolvedImg}" alt="ප්‍රශ්න රූපසටහන ${q.id}" loading="lazy">
+                            ${q.imageCaption ? `<div class="q-diagram-caption">${q.imageCaption}</div>` : ""}
+                        </div>
+                    `;
+                }
+
+                qDiv.innerHTML = `
+                    <div class="q-row">
+                        <div class="q-num">${q.id}.</div>
+                        <div class="q-body">
+                            <div class="q-text">${q.text}</div>
+                            ${imageBlock}
+                            ${q.tableHtml ? q.tableHtml : ""}
+                            ${optionsHtml}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(qDiv);
+            });
+        }
+
+        function selectOption(qId, optNum) {
+            if (isSubmitted) return;
+            if (!validateStudentDetails(true)) return;
+
+            userAnswers[qId] = optNum;
+
+            for (let i = 1; i <= 4; i++) {
+                const btn = document.getElementById(`opt-btn-${qId}-${i}`);
+                if (btn) btn.classList.toggle("selected", i === optNum);
+            }
+
+            const navBtn = document.getElementById(`nav-btn-${qId}`);
+            if (navBtn) navBtn.classList.add("answered");
+
+            document.getElementById("progress-text").textContent = `${Object.keys(userAnswers).length} / ${currentQuestions.length}`;
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            document.getElementById("timer").textContent =
+                `${minutes < 10 ? "0" + minutes : minutes}:${seconds < 10 ? "0" + seconds : seconds}`;
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    alert("කාලය අවසන් විය! ඔබගේ පිළිතුරු පරීක්ෂාවට යොමු කෙරේ.");
+                    submitExam(true);
+                } else {
+                    timeRemaining--;
+                    updateTimerDisplay();
+                }
+            }, 1000);
+        }
+
+        function confirmSubmit() {
+            if (currentQuestions.length === 0) return;
+            if (isSubmitted) {
+                document.getElementById("results-section").scrollIntoView({ behavior: "smooth" });
+                return;
+            }
+            if (!validateStudentDetails(true)) return;
+
+            const count = Object.keys(userAnswers).length;
+            const total = currentQuestions.length;
+            const msg = count < total
+                ? `ඔබ ප්‍රශ්න ${total}න් ${count}කට පිළිතුරු සපයා ඇත. විභාගය අවසන් කර ලකුණු පරීක්ෂා කිරීමට අවශ්‍යද?`
+                : "සියලු ප්‍රශ්න සඳහා පිළිතුරු සපයා ඇත. ප්‍රතිඵල පරීක්ෂා කිරීමට අවශ්‍යද?";
+            if (confirm(msg)) {
+                submitExam(false);
+            }
+        }
+
+        function confirmReset() {
+            if (confirm("පිළිතුරු මකා දමා ප්‍රශ්න පත්‍රය මුල සිට ආරම්භ කිරීමට අවශ්‍යද?")) {
+                switchYear(currentYear);
+            }
+        }
+
+        async function submitExam(skipValidation) {
+            if (!skipValidation && !validateStudentDetails(true)) return;
+
+            clearInterval(timerInterval);
+            isSubmitted = true;
+            currentSubmissionId = "SUB-" + Date.now() + "-" + Math.floor(Math.random() * 1000);
+
+            let score = 0;
+            const total = currentQuestions.length;
+
+            currentQuestions.forEach(q => {
+                const userAns = userAnswers[q.id];
+                const correctAns = q.answer;
+                if (userAns === correctAns) score++;
+
+                for (let opt = 1; opt <= 4; opt++) {
+                    const btn = document.getElementById(`opt-btn-${q.id}-${opt}`);
+                    if (!btn) continue;
+                    if (opt === correctAns) {
+                        btn.classList.add("correct-ans");
+                    } else if (opt === userAns && userAns !== correctAns) {
+                        btn.classList.add("wrong-ans");
+                    }
+                }
+            });
+
+            const percentage = Math.round((score / total) * 100);
+            let grade = "F";
+            if (percentage >= 75) grade = "A";
+            else if (percentage >= 65) grade = "B";
+            else if (percentage >= 55) grade = "C";
+            else if (percentage >= 35) grade = "S";
+
+            document.getElementById("results-banner-title").textContent =
+                `අ.පො.ස. (සා.පෙළ) විභාගය ${currentYear} — ${currentSubject} I නිල පිළිතුරු පත්‍රය හා ප්‍රතිඵලය`;
+            document.getElementById("score-text").textContent = `${score} / ${total}`;
+            document.getElementById("percentage-text").textContent = `${percentage}%`;
+            document.getElementById("grade-text").textContent = grade;
+
+            const tbody = document.getElementById("answer-matrix-body");
+            tbody.innerHTML = "";
+            const rowsCount = Math.ceil(total / 4);
+            for (let row = 0; row < rowsCount; row++) {
+                const tr = document.createElement("tr");
+                let cells = "";
+                for (let col = 0; col < 4; col++) {
+                    const idx = row + col * rowsCount;
+                    if (idx < total) {
+                        const q = currentQuestions[idx];
+                        cells += `
+                            <td style="font-weight:700; background:#f5f5f4;">${q.id < 10 ? "0" + q.id : q.id}</td>
+                            <td style="font-weight:800;">(${q.answer})</td>
+                        `;
+                    } else {
+                        cells += `<td></td><td></td>`;
+                    }
+                }
+                tr.innerHTML = cells;
+                tbody.appendChild(tr);
+            }
+
+            const resultsBox = document.getElementById("results-section");
+            resultsBox.classList.add("visible");
+            resultsBox.scrollIntoView({ behavior: "smooth" });
+
+            const noteEl = document.getElementById("sheet-save-note");
+            noteEl.textContent = "⏳ ප්‍රතිඵලය Google Sheet වෙත සුරැකෙමින් පවතී...";
+            try {
+                await fetch(SCRIPT_URL, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        action: "saveResult",
+                        submissionId: currentSubmissionId,
+                        name: document.getElementById("stu-name").value.trim(),
+                        school: document.getElementById("stu-school").value.trim(),
+                        phone: document.getElementById("stu-phone").value.trim(),
+                        subject: currentSubject,
+                        year: currentYear,
+                        score, total,
+                        percentage: percentage + "%",
+                        grade
+                    })
+                });
+                noteEl.textContent = "✅ ප්‍රතිඵලය Google Sheet වෙත සාර්ථකව සුරැකිණි! දැන් ඔබට පහළින් අදහස් / යෝජනා එක් කළ හැක.";
+            } catch (e) {
+                noteEl.textContent = "⚠️ ප්‍රතිඵලය සුරැකීමේදී සම්බන්ධතා දෝෂයක් ඇති විය.";
+            }
+        }
+
+        async function sendFeedback() {
+            const fbText = document.getElementById("student-feedback").value.trim();
+            const statusEl = document.getElementById("feedback-status");
+            if (!fbText) {
+                alert("කරුණාකර ඔබගේ අදහස හෝ යෝජනාව ලියන්න.");
+                return;
+            }
+
+            statusEl.style.color = "#1e3a8a";
+            statusEl.textContent = "⏳ යවමින් පවතී...";
+
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        action: "saveFeedback",
+                        submissionId: currentSubmissionId,
+                        feedback: fbText
+                    })
+                });
+                const json = await res.json();
+                if (json.status === "success") {
+                    statusEl.style.color = "#15803d";
+                    statusEl.textContent = "✅ " + (json.message || "අදහස් / යෝජනා සුරකින ලදී!");
+                } else {
+                    statusEl.style.color = "#b91c1c";
+                    statusEl.textContent = "❌ දෝෂයකි: " + json.message;
+                }
+            } catch (e) {
+                statusEl.style.color = "#b91c1c";
+                statusEl.textContent = "❌ සම්බන්ධතා දෝෂයකි.";
+            }
+        }
+
+        // --- Admin Multi-Subject, New Year, PDF Builder, Drive Image Uploader & Visual Editor ---
+        function openAdmin() {
+            const code = prompt("පාලක පුවරුවට පිවිසීමට ආරක්ෂක අංකය ඇතුළත් කරන්න:");
+            if (code === null) return;
+            if (verifyAccessCode(code)) {
+                document.getElementById("admin-panel").classList.add("visible");
+                document.getElementById("paper-sheet").classList.add("hidden");
+                document.getElementById("omr-bar").classList.add("hidden");
+                populateAdminSelectors();
+            } else {
+                alert("වැරදි ආරක්ෂක අංකයකි!");
+            }
+        }
+
+        function closeAdmin() {
+            document.getElementById("admin-panel").classList.remove("visible");
+            document.getElementById("paper-sheet").classList.remove("hidden");
+            document.getElementById("omr-bar").classList.remove("hidden");
+        }
+
+        function populateAdminSelectors() {
+            const subjSel = document.getElementById("admin-subject-select");
+            subjSel.innerHTML = Object.keys(catalogData).map(s =>
+                `<option value="${s}" ${s === currentSubject ? "selected" : ""}>${s}</option>`
+            ).join("");
+            onAdminSubjectChange(currentYear);
+        }
+
+        function onAdminSubjectChange(preferYear) {
+            const subj = document.getElementById("admin-subject-select").value;
+            if (!catalogData[subj]) catalogData[subj] = {};
+            const years = Object.keys(catalogData[subj]).length > 0
+                ? Object.keys(catalogData[subj]).sort()
+                : [...DEFAULT_YEARS];
+
+            const yearSel = document.getElementById("admin-year-select");
+            yearSel.innerHTML = years.map(y =>
+                `<option value="${y}" ${y === (preferYear || currentYear) ? "selected" : ""}>${y}</option>`
+            ).join("");
+            loadAdminPaperToEditor();
+        }
+
+        function addNewSubject() {
+            const val = document.getElementById("new-subject-input").value.trim();
+            if (!val) {
+                alert("නව විෂයයේ නම ඇතුළත් කරන්න.");
+                return;
+            }
+            if (!catalogData[val]) {
+                catalogData[val] = {};
+                DEFAULT_YEARS.forEach(y => catalogData[val][y] = []);
+            }
+            document.getElementById("new-subject-input").value = "";
+            renderSubjectBar();
+            populateAdminSelectors();
+            document.getElementById("admin-subject-select").value = val;
+            onAdminSubjectChange("2023");
+            alert(`"${val}" විෂය සාර්ථකව එක් කරන ලදී!`);
+        }
+
+        function addNewYear() {
+            const subj = document.getElementById("admin-subject-select").value;
+            const val = document.getElementById("new-year-input").value.trim();
+            if (!val) {
+                alert("නව වර්ෂය (උදා: 2026) ඇතුළත් කරන්න.");
+                return;
+            }
+            if (!catalogData[subj]) catalogData[subj] = {};
+            if (!catalogData[subj][val]) catalogData[subj][val] = [];
+            document.getElementById("new-year-input").value = "";
+            onAdminSubjectChange(val);
+            alert(`${subj} සඳහා "${val}" වර්ෂය එක් කරන ලදී!`);
+        }
+
+        function switchAdminTab(tab) {
+            document.getElementById("tab-pdf").classList.toggle("active", tab === "pdf");
+            document.getElementById("tab-html").classList.toggle("active", tab === "html");
+            document.getElementById("tab-edit").classList.toggle("active", tab === "edit");
+
+            document.getElementById("mode-pdf-box").classList.toggle("hidden", tab !== "pdf");
+            document.getElementById("mode-html-box").classList.toggle("hidden", tab !== "html");
+        }
+
+        function loadAdminPaperToEditor() {
+            const subj = document.getElementById("admin-subject-select").value;
+            const y = document.getElementById("admin-year-select").value;
+            const list = (catalogData[subj] && catalogData[subj][y]) || [];
+            editableQuestions = JSON.parse(JSON.stringify(list));
+            document.getElementById("admin-status-text").textContent = `${subj} (${y}) — ප්‍රශ්න ${editableQuestions.length}ක් සූදානම්.`;
+            renderAdminEditorList();
+        }
+
+        // --- PDF Question Paper & Answer Sheet Extractor ---
+        function onPdfSelected(e, type) {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (type === "q") {
+                pdfQuestionFile = file;
+                document.getElementById("pdf-q-label").textContent = `තෝරාගත් ප්‍රශ්න පත්‍රය: ${file.name}`;
+            } else {
+                pdfAnswerFile = file;
+                document.getElementById("pdf-a-label").textContent = `තෝරාගත් පිළිතුරු පත්‍රය: ${file.name}`;
+            }
+        }
+
+        async function extractTextFromPdf(file, useOcr, progressCallback) {
+            if (file.type.startsWith("image/")) {
+                progressCallback("පිළිතුරු පින්තූරය OCR මඟින් කියවමින් පවතී...");
+                const res = await Tesseract.recognize(file, "eng+sin");
+                return res.data.text;
+            }
+
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            let fullText = "";
+
+            for (let p = 1; p <= pdf.numPages; p++) {
+                progressCallback(`පිටු ${pdf.numPages}න් ${p} වන පිටුව කියවමින් පවතී...`);
+                const page = await pdf.getPage(p);
+                const content = await page.getTextContent();
+                const pageStr = content.items.map(it => it.str).join(" ");
+
+                if (!useOcr && pageStr.trim().length > 40) {
+                    fullText += "\n" + pageStr;
+                } else {
+                    const viewport = page.getViewport({ scale: 2.0 });
+                    const canvas = document.createElement("canvas");
+                    canvas.width = viewport.width;
+                    canvas.height = viewport.height;
+                    await page.render({ canvasContext: canvas.getContext("2d"), viewport }).promise;
+                    const ocrRes = await Tesseract.recognize(canvas, "sin+eng");
+                    fullText += "\n" + ocrRes.data.text;
+                }
+            }
+            return fullText;
+        }
+
+        function parseAnswerKeyFromText(rawText) {
+            const ansMap = {};
+            const regex = /(?:^|\s|[^\d])0?([1-9]|[1-3][0-9]|40)\s*[\.\-\)\:]?\s*[\(\[]?([1-4])[\)\]]?(?=\s|$|[^\d])/g;
+            let match;
+            while ((match = regex.exec(rawText)) !== null) {
+                const qNo = Number(match[1]);
+                const ansNo = Number(match[2]);
+                if (qNo >= 1 && qNo <= 40 && ansNo >= 1 && ansNo <= 4 && !ansMap[qNo]) {
+                    ansMap[qNo] = ansNo;
+                }
+            }
+            return ansMap;
+        }
+
+        function parseQuestionsFromText(rawText, ansMap) {
+            const cleaned = rawText.replace(/\r/g, "\n").replace(/[ \t]+/g, " ");
+            const parsed = [];
+
+            for (let qNum = 1; qNum <= 40; qNum++) {
+                const nextNum = qNum + 1;
+                const startRegex = new RegExp(`(?:^|\\n)\\s*0?${qNum}[\\.\\)]\\s+`);
+                const startMatch = startRegex.exec(cleaned);
+                if (!startMatch) continue;
+
+                const startIdx = startMatch.index + startMatch[0].length;
+                let endIdx = cleaned.length;
+                if (qNum < 40) {
+                    const nextRegex = new RegExp(`(?:\\n)\\s*0?${nextNum}[\\.\\)]\\s+`);
+                    const nextMatch = nextRegex.exec(cleaned.slice(startIdx));
+                    if (nextMatch) endIdx = startIdx + nextMatch.index;
+                }
+
+                const block = cleaned.slice(startIdx, endIdx).trim();
+                const opt1Pos = block.search(/\(\s*1\s*\)/);
+
+                let qText = block;
+                let opts = ["", "", "", ""];
+
+                if (opt1Pos !== -1) {
+                    qText = block.slice(0, opt1Pos).trim();
+                    const optsPart = block.slice(opt1Pos);
+                    for (let o = 1; o <= 4; o++) {
+                        const oStart = new RegExp(`\\(\\s*${o}\\s*\\)`).exec(optsPart);
+                        if (!oStart) continue;
+                        const sPos = oStart.index + oStart[0].length;
+                        let ePos = optsPart.length;
+                        if (o < 4) {
+                            const oNext = new RegExp(`\\(\\s*${o + 1}\\s*\\)`).exec(optsPart.slice(sPos));
+                            if (oNext) ePos = sPos + oNext.index;
+                        }
+                        opts[o - 1] = optsPart.slice(sPos, ePos).replace(/\n/g, " ").trim();
+                    }
+                }
+
+                parsed.push({
+                    id: qNum,
+                    pageHeader: "",
+                    stimulusHtml: "",
+                    text: qText.replace(/\n/g, " "),
+                    tableHtml: "",
+                    imageUrl: "",
+                    imageCaption: "",
+                    options: opts,
+                    answer: ansMap[qNum] || 1,
+                    compact: opts.every(x => x.length > 0 && x.length <= 22)
+                });
+            }
+            return parsed;
+        }
+
+        async function processPdfPaperAndKey() {
+            if (!pdfQuestionFile) {
+                alert("කරුණාකර පළමුව ප්‍රශ්න පත්‍ර PDF ගොනුව තෝරන්න.");
+                return;
+            }
+
+            const btn = document.getElementById("btn-process-pdf");
+            const msgEl = document.getElementById("pdf-progress-msg");
+            const useOcr = document.getElementById("use-ocr-check").checked;
+
+            btn.disabled = true;
+            try {
+                let ansMap = {};
+                if (pdfAnswerFile) {
+                    msgEl.textContent = "⏳ 1/2: පිළිතුරු පත්‍රය කියවමින් පවතී...";
+                    const ansText = await extractTextFromPdf(pdfAnswerFile, useOcr, m => msgEl.textContent = "⏳ පිළිතුරු පත්‍රය: " + m);
+                    ansMap = parseAnswerKeyFromText(ansText);
+                }
+
+                msgEl.textContent = "⏳ 2/2: ප්‍රශ්න පත්‍ර PDF ගොනුව කියවමින් පවතී...";
+                const qText = await extractTextFromPdf(pdfQuestionFile, useOcr, m => msgEl.textContent = "⏳ ප්‍රශ්න පත්‍රය: " + m);
+                const generated = parseQuestionsFromText(qText, ansMap);
+
+                if (generated.length === 0) {
+                    msgEl.textContent = "⚠️ PDF ගොනුවෙන් ප්‍රශ්න ස්වයංක්‍රීයව වෙන් කර ගැනීමට නොහැකි විය. 'OCR ක්‍රමය' සලකුණු කර නැවත උත්සාහ කරන්න.";
+                } else {
+                    editableQuestions = generated;
+                    renderAdminEditorList();
+                    const matchedAnsCount = Object.keys(ansMap).length;
+                    msgEl.textContent = `✅ සාර්ථකයි! ප්‍රශ්න ${generated.length}ක් සහ පිළිතුරු ${matchedAnsCount}ක් සකසා පහත ලැයිස්තුවට එක් කරන ලදී. වගු/රූපසටහන් ඇත්නම් පහළින් එක් කර Google Sheet හි සුරකින්න.`;
+                }
+            } catch (err) {
+                msgEl.textContent = "❌ PDF කියවීමේ දෝෂයකි: " + err.message;
+            }
+            btn.disabled = false;
+        }
+
+        // --- Direct HTML File Importer ---
+        function setupDragDrop() {
+            const dz = document.getElementById("drop-zone");
+            if (!dz) return;
+            ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => {
+                e.preventDefault();
+                dz.classList.add("dragover");
+            }));
+            ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => {
+                e.preventDefault();
+                dz.classList.remove("dragover");
+            }));
+            dz.addEventListener("drop", e => {
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    processHtmlFile(e.dataTransfer.files[0]);
+                }
+            });
+        }
+
+        function handleFileUpload(e) {
+            if (e.target.files && e.target.files[0]) {
+                processHtmlFile(e.target.files[0]);
+            }
+        }
+
+        function processHtmlFile(file) {
+            document.getElementById("chosen-file-label").textContent = `තෝරාගත් ගොනුව: ${file.name}`;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const doc = new DOMParser().parseFromString(e.target.result, "text/html");
+                    const scripts = Array.from(doc.querySelectorAll("script")).map(s => s.textContent).join("\n");
+                    const fn = new Function(`
+                        ${scripts}
+                        return {
+                            answerKey: (typeof answerKey !== "undefined") ? answerKey : {},
+                            questions: (typeof questions !== "undefined") ? questions : []
+                        };
+                    `);
+                    const res = fn();
+                    if (!res.questions || res.questions.length === 0) {
+                        throw new Error("HTML ගොනුව තුළ ප්‍රශ්න දත්ත හමු නොවීය.");
+                    }
+                    editableQuestions = res.questions.map((q, idx) => {
+                        const qId = q.id || (idx + 1);
+                        return {
+                            id: qId,
+                            pageHeader: q.pageHeader || "",
+                            stimulusHtml: q.stimulusHtml || q.header || "",
+                            text: q.text || "",
+                            tableHtml: q.tableHtml || "",
+                            imageUrl: q.imageUrl || "",
+                            imageCaption: q.imageCaption || "",
+                            options: q.options || ["", "", "", ""],
+                            answer: res.answerKey[qId] || q.answer || 1,
+                            compact: Boolean(q.compact)
+                        };
+                    });
+                    document.getElementById("admin-status-text").textContent =
+                        `✅ ${file.name} ගොනුවෙන් ප්‍රශ්න ${editableQuestions.length}ක් ලබා ගන්නා ලදී.`;
+                    renderAdminEditorList();
+                } catch (err) {
+                    alert("HTML කියවීමේ දෝෂයකි: " + err.message);
+                }
+            };
+            reader.readAsText(file, "UTF-8");
+        }
+
+        // --- Google Drive Image / Screenshot Uploader ---
+        async function uploadImageToDrive(qIndex, fileInput) {
+            const file = fileInput.files && fileInput.files[0];
+            if (!file) return;
+
+            const statusEl = document.getElementById(`img-upload-status-${qIndex}`);
+            statusEl.style.color = "#1e3a8a";
+            statusEl.textContent = "⏳ පින්තූරය Google Drive වෙත උඩුගත වෙමින් පවතී...";
+
+            const subj = document.getElementById("admin-subject-select").value;
+            const year = document.getElementById("admin-year-select").value;
+
+            const reader = new FileReader();
+            reader.onload = async function(ev) {
+                try {
+                    const dataUrl = ev.target.result;
+                    const base64Data = dataUrl.split(",")[1];
+                    const res = await fetch(SCRIPT_URL, {
+                        method: "POST",
+                        body: JSON.stringify({
+                            action: "uploadImageToDrive",
+                            fileName: `${subj}_${year}_Q${qIndex + 1}_${file.name}`,
+                            mimeType: file.type || "image/png",
+                            base64Data: base64Data
+                        })
+                    });
+                    const json = await res.json();
+                    if (json.status === "success" && json.imageUrl) {
+                        editableQuestions[qIndex].imageUrl = json.imageUrl;
+                        statusEl.style.color = "#15803d";
+                        statusEl.textContent = "✅ Google Drive හි සුරකින ලදී!";
+                        renderAdminEditorList();
+                    } else {
+                        // Google Apps Script වෙත uploadImageToDrive එක් කර නොමැති නම් Base64 ලෙස සුරැකීම
+                        editableQuestions[qIndex].imageUrl = dataUrl;
+                        statusEl.style.color = "#b45309";
+                        statusEl.textContent = "⚠️ Drive API නොමැති බැවින් පින්තූරය කෙලින්ම ප්‍රශ්නයට සම්බන්ධ කරන ලදී.";
+                        renderAdminEditorList();
+                    }
+                } catch (err) {
+                    editableQuestions[qIndex].imageUrl = ev.target.result;
+                    statusEl.style.color = "#b45309";
+                    statusEl.textContent = "⚠️ පින්තූරය ප්‍රශ්නයට සම්බන්ධ කරන ලදී.";
+                    renderAdminEditorList();
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // --- Visual Templates for Tables, Bar Charts, Line Graphs & Statements ---
+        function insertTemplateToQuestion(qIndex, type) {
+            const q = editableQuestions[qIndex];
+            if (!q) return;
+
+            if (type === "2col-table") {
+                q.tableHtml = (q.tableHtml || "") + `
+<table class="paper-table">
+    <thead>
+        <tr>
+            <th style="width:50%;">I තීරුව</th>
+            <th style="width:50%;">II තීරුව</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr><td>1. අයිතමය 1</td><td>A - විස්තරය A</td></tr>
+        <tr><td>2. අයිතමය 2</td><td>B - විස්තරය B</td></tr>
+        <tr><td>3. අයිතමය 3</td><td>C - විස්තරය C</td></tr>
+        <tr><td></td><td>D - විස්තරය D</td></tr>
+    </tbody>
+</table>`;
+            } else if (type === "bar-chart") {
+                q.tableHtml = (q.tableHtml || "") + `
+<svg viewBox="0 0 420 220" width="400" height="210" xmlns="http://www.w3.org/2000/svg" style="border:1px solid #1a1a1a; background:#fff; padding:4px;">
+    <line x1="50" y1="20" x2="50" y2="180" stroke="#111" stroke-width="1.5"/>
+    <line x1="50" y1="180" x2="390" y2="180" stroke="#111" stroke-width="1.5"/>
+    <text x="15" y="105" font-size="11" font-weight="bold" transform="rotate(-90 15,105)">අගය</text>
+    <rect x="80" y="100" width="38" height="80" fill="#52525b" stroke="#111"/>
+    <text x="88" y="196" font-size="11" font-weight="bold">2020</text>
+    <text x="90" y="94" font-size="10">40</text>
+    <rect x="150" y="65" width="38" height="115" fill="#71717a" stroke="#111"/>
+    <text x="158" y="196" font-size="11" font-weight="bold">2021</text>
+    <text x="160" y="59" font-size="10">65</text>
+    <rect x="220" y="45" width="38" height="135" fill="#3f3f46" stroke="#111"/>
+    <text x="228" y="196" font-size="11" font-weight="bold">2022</text>
+    <text x="230" y="39" font-size="10">80</text>
+    <rect x="290" y="80" width="38" height="100" fill="#a1a1aa" stroke="#111"/>
+    <text x="298" y="196" font-size="11" font-weight="bold">2023</text>
+    <text x="300" y="74" font-size="10">55</text>
+</svg>`;
+            } else if (type === "line-chart") {
+                q.tableHtml = (q.tableHtml || "") + `
+<svg viewBox="0 0 420 220" width="400" height="210" xmlns="http://www.w3.org/2000/svg" style="border:1px solid #1a1a1a; background:#fff; padding:4px;">
+    <line x1="50" y1="20" x2="50" y2="180" stroke="#111" stroke-width="1.5"/>
+    <line x1="50" y1="180" x2="390" y2="180" stroke="#111" stroke-width="1.5"/>
+    <polyline fill="none" stroke="#111" stroke-width="2" points="85,140 165,95 245,115 325,50"/>
+    <circle cx="85" cy="140" r="4" fill="#111"/><text x="75" y="196" font-size="11">A</text>
+    <circle cx="165" cy="95" r="4" fill="#111"/><text x="155" y="196" font-size="11">B</text>
+    <circle cx="245" cy="115" r="4" fill="#111"/><text x="235" y="196" font-size="11">C</text>
+    <circle cx="325" cy="50" r="4" fill="#111"/><text x="315" y="196" font-size="11">D</text>
+</svg>`;
+            } else if (type === "stimulus") {
+                q.stimulusHtml = (q.stimulusHtml || "") + `
+<div class="stimulus-block">
+    <div class="stimulus-lead">පහත A, B, C හා D ප්‍රකාශ ඇසුරෙන් පිළිතුරු සපයන්න.</div>
+    <ul class="statement-list">
+        <li><b>A -</b> පළමු ප්‍රකාශය</li>
+        <li><b>B -</b> දෙවන ප්‍රකාශය</li>
+        <li><b>C -</b> තෙවන ප්‍රකාශය</li>
+        <li><b>D -</b> සිව්වන ප්‍රකාශය</li>
+    </ul>
+</div>`;
+            }
+
+            renderAdminEditorList();
+        }
+
+        // --- Manual Question Editor ---
+        function addNewEditableQuestion() {
+            const nextId = editableQuestions.length + 1;
+            editableQuestions.push({
+                id: nextId,
+                pageHeader: "",
+                stimulusHtml: "",
+                text: "",
+                tableHtml: "",
+                imageUrl: "",
+                imageCaption: "",
+                options: ["", "", "", ""],
+                answer: 1,
+                compact: false
+            });
+            renderAdminEditorList();
+        }
+
+        function deleteEditableQuestion(index) {
+            if (confirm("මෙම ප්‍රශ්නය ඉවත් කිරීමට අවශ්‍යද?")) {
+                editableQuestions.splice(index, 1);
+                editableQuestions.forEach((q, idx) => q.id = idx + 1);
+                renderAdminEditorList();
+            }
+        }
+
+        function renderAdminEditorList() {
+            const wrap = document.getElementById("admin-questions-editor");
+            if (editableQuestions.length === 0) {
+                wrap.innerHTML = `<div style="padding:16px; border:1px dashed #78716c; text-align:center;">ප්‍රශ්න නොමැත. ඉහළින් PDF ගොනු තෝරන්න, HTML File එකක් තෝරන්න හෝ <b>+ නව ප්‍රශ්නයක් එක් කරන්න</b> ඔබන්න.</div>`;
+                return;
+            }
+
+            wrap.innerHTML = editableQuestions.map((q, i) => `
+                <div class="edit-q-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #d6d3d1; padding-bottom:5px; margin-bottom:6px;">
+                        <strong style="font-size:14px;">ප්‍රශ්න අංක ${i + 1}</strong>
+                        <button type="button" class="btn btn-reset" onclick="deleteEditableQuestion(${i})">ඉවත් කරන්න</button>
+                    </div>
+
+                    <label style="font-size:12px; font-weight:700;">පොදු උපදෙස් / ප්‍රකාශ කොටුව (Stimulus Box - අවශ්‍ය නම් පමණි):</label>
+                    <textarea rows="2" placeholder="උදා: A, B, C, D ප්‍රකාශ ඇසුරෙන්..." onchange="editableQuestions[${i}].stimulusHtml = this.value">${q.stimulusHtml || ""}</textarea>
+
+                    <label style="font-size:12px; font-weight:700;">ප්‍රශ්නය:</label>
+                    <textarea rows="2" onchange="editableQuestions[${i}].text = this.value">${q.text || ""}</textarea>
+
+                    <!-- Visual Elements: Tables, Bar Charts, Graphs & Google Drive Screenshots/Images -->
+                    <div class="visual-builder-panel">
+                        <div style="font-size:12px; font-weight:800; color:#1e3a8a; margin-bottom:5px;">
+                            📊 වගු / තීරු / ප්‍රස්ථාර / රූපසටහන් (Google Drive Image / Screenshot) එක් කිරීම:
+                        </div>
+                        <div class="vb-tabs">
+                            <button type="button" class="vb-btn" onclick="insertTemplateToQuestion(${i}, '2col-table')">+ I හා II තීරු වගුව</button>
+                            <button type="button" class="vb-btn" onclick="insertTemplateToQuestion(${i}, 'bar-chart')">+ තීරු ප්‍රස්ථාරය (Bar Chart)</button>
+                            <button type="button" class="vb-btn" onclick="insertTemplateToQuestion(${i}, 'line-chart')">+ රේඛීය ප්‍රස්ථාරය (Line Graph)</button>
+                            <button type="button" class="vb-btn" onclick="insertTemplateToQuestion(${i}, 'stimulus')">+ A-D ප්‍රකාශ කොටුව</button>
+                        </div>
+
+                        <label style="font-size:11.5px; font-weight:700;">වගු / ප්‍රස්ථාර HTML හෝ SVG කේතය:</label>
+                        <textarea rows="3" placeholder="වගු (<table class='paper-table'>) හෝ ප්‍රස්ථාර (<svg>) මෙහි සංස්කරණය කරන්න..." onchange="editableQuestions[${i}].tableHtml = this.value">${q.tableHtml || ""}</textarea>
+
+                        <div class="admin-grid-2" style="margin-top:4px;">
+                            <div>
+                                <label style="font-size:11.5px; font-weight:700;">රූපසටහන / Screenshot Google Drive වෙත Upload කරන්න:</label>
+                                <input type="file" accept="image/*" onchange="uploadImageToDrive(${i}, this)">
+                                <div id="img-upload-status-${i}" style="font-size:11px; font-weight:700;"></div>
+                            </div>
+                            <div>
+                                <label style="font-size:11.5px; font-weight:700;">හෝ Google Drive Image Link එක අලවන්න:</label>
+                                <input type="text" placeholder="https://drive.google.com/..." value="${q.imageUrl || ""}" onchange="editableQuestions[${i}].imageUrl = this.value">
+                                <input type="text" placeholder="රූපසටහනේ සිරස්තලය (Caption - විකල්ප)" value="${q.imageCaption || ""}" onchange="editableQuestions[${i}].imageCaption = this.value">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="edit-opts-grid" style="margin-top:8px;">
+                        <div><small style="font-weight:700;">(1) පිළිතුර:</small><input type="text" value="${(q.options && q.options[0]) || ""}" onchange="editableQuestions[${i}].options[0] = this.value"></div>
+                        <div><small style="font-weight:700;">(2) පිළිතුර:</small><input type="text" value="${(q.options && q.options[1]) || ""}" onchange="editableQuestions[${i}].options[1] = this.value"></div>
+                        <div><small style="font-weight:700;">(3) පිළිතුර:</small><input type="text" value="${(q.options && q.options[2]) || ""}" onchange="editableQuestions[${i}].options[2] = this.value"></div>
+                        <div><small style="font-weight:700;">(4) පිළිතුර:</small><input type="text" value="${(q.options && q.options[3]) || ""}" onchange="editableQuestions[${i}].options[3] = this.value"></div>
+                    </div>
+
+                    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:4px;">
+                        <label style="font-size:12px; font-weight:700;">නිවැරදි පිළිතුර:
+                            <select onchange="editableQuestions[${i}].answer = Number(this.value)" style="width:auto; display:inline-block; margin-left:4px;">
+                                <option value="1" ${q.answer == 1 ? "selected" : ""}>(1)</option>
+                                <option value="2" ${q.answer == 2 ? "selected" : ""}>(2)</option>
+                                <option value="3" ${q.answer == 3 ? "selected" : ""}>(3)</option>
+                                <option value="4" ${q.answer == 4 ? "selected" : ""}>(4)</option>
+                            </select>
+                        </label>
+                        <label style="font-size:12px; font-weight:700;">
+                            <input type="checkbox" style="width:auto; margin:0 4px 0 0;" ${q.compact ? "checked" : ""} onchange="editableQuestions[${i}].compact = this.checked">
+                            පිළිතුරු 4 තීරු 1කින් පෙන්වන්න
+                        </label>
+                        <label style="font-size:12px; font-weight:700;">පිටු බෙදුම (Page Header):
+                            <input type="text" style="width:210px; display:inline-block; margin-left:4px;" placeholder="උදා: OL/2023(2024)/33/S-I - 2 -" value="${q.pageHeader || ""}" onchange="editableQuestions[${i}].pageHeader = this.value">
+                        </label>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        async function savePaperToGoogleSheet() {
+            const subject = document.getElementById("admin-subject-select").value;
+            const year = document.getElementById("admin-year-select").value;
+            const btn = document.getElementById("btn-save-edited");
+
+            btn.disabled = true;
+            btn.textContent = "⏳ Google Sheet හි සුරැකෙමින් පවතී...";
+
+            editableQuestions.forEach((q, idx) => q.id = idx + 1);
+
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        action: "savePaper",
+                        subject: subject,
+                        year: year,
+                        questions: editableQuestions
+                    })
+                });
+                const json = await res.json();
+                if (json.status === "success") {
+                    alert(json.message);
+                    closeAdmin();
+                    currentSubject = subject;
+                    currentYear = year;
+                    await loadAllFromSheet();
+                } else {
+                    alert("දෝෂයකි: " + json.message);
+                }
+            } catch (err) {
+                alert("සම්බන්ධතා දෝෂයකි: " + err.message);
+            }
+
+            btn.disabled = false;
+            btn.textContent = "☁️ Google Sheet & Drive හි සුරකින්න";
+        }
+    </script>
+</body>
+</html>
